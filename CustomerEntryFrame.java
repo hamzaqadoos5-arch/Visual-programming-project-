@@ -1,18 +1,7 @@
-import java.awt.Color;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import javax.swing.SwingConstants;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+import java.sql.*;
 
 public class CustomerEntryFrame extends JFrame {
 
@@ -23,7 +12,6 @@ public class CustomerEntryFrame extends JFrame {
 
     public CustomerEntryFrame() {
         super("Smart Cafe - Welcome");
-
         setLayout(new FlowLayout(FlowLayout.CENTER, 20, 20));
 
         Color cafeBeige = new Color(245, 235, 224);
@@ -31,7 +19,7 @@ public class CustomerEntryFrame extends JFrame {
         getContentPane().setBackground(cafeBeige);
 
         Icon logoIcon = new ImageIcon("logo.png");
-        logoLabel = new JLabel("Welcome to Smart Cafe", logoIcon, SwingConstants.CENTER);
+        logoLabel = new JLabel("Welcome to Cafe", logoIcon, SwingConstants.CENTER);
         logoLabel.setHorizontalTextPosition(SwingConstants.CENTER);
         logoLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
         logoLabel.setFont(new Font("Arial", Font.BOLD, 18));
@@ -63,7 +51,6 @@ public class CustomerEntryFrame extends JFrame {
         startBtn.setFont(new Font("Arial", Font.BOLD, 14));
         startBtn.setBackground(espressoBrown);
         startBtn.setForeground(Color.WHITE);
-        startBtn.setToolTipText("Click to open the menu");
         add(startBtn);
 
         startBtn.addActionListener(new ActionListener() {
@@ -75,15 +62,39 @@ public class CustomerEntryFrame extends JFrame {
                 if (customerName.isEmpty() || customerPhone.isEmpty()) {
                     JOptionPane.showMessageDialog(null, "Please enter both Name and Phone Number!");
                 } else {
-                    JOptionPane.showMessageDialog(null, "Welcome " + customerName + "! Moving to Menu...");
+                    saveCustomerToDB(customerName, customerPhone);
+                   
+                    new MenuFrame(customerName, customerPhone);
+                    dispose();
                 }
             }
         });
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(380, 350);
+        setSize(380, 380);
         setLocationRelativeTo(null);
         setVisible(true);
+    }
+
+
+// DataBase 
+    private void saveCustomerToDB(String name, String phone) {
+        String url = "jdbc:mysql://localhost:3306/smart_cafe";
+        String user = "root";
+        String password = "";
+
+        String query = "INSERT INTO customers (name, phone) VALUES (?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name)";
+
+        try {
+            Connection conn = DriverManager.getConnection(url, user, password);
+            PreparedStatement pst = conn.prepareStatement(query);
+            pst.setString(1, name);
+            pst.setString(2, phone);
+            pst.executeUpdate();
+            conn.close();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, "Database Error: " + ex.getMessage());
+        }
     }
 
     public static void main(String[] args) {
